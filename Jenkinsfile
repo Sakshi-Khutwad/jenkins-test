@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    tools {
+        jdk 'jdk21'
+        maven 'maven'
+    }
+
     environment {
         REPO = 'https://github.com/Sakshi-Khutwad/jenkins-test.git'
     }
@@ -8,40 +13,43 @@ pipeline {
     stages {
         stage('Clone Repository') {
             steps {
-                git branch: 'main', url: "${REPO}", credentialsId: 'github-token'
-            }
-        }
-
-        stage('Install Dependencies') {
-            steps {
-                sh 'npm install'
+                git branch: 'main', url: "${REPO}"
             }
         }
 
         stage('Build') {
             steps {
-                sh 'npm run build'
+                echo '🔧 Building the project using Maven...'
+                sh 'mvn clean compile'
             }
         }
 
         stage('Test') {
             steps {
-                sh 'npm test'
+                echo '🧪 Running unit tests...'
+                sh 'mvn test'
+            }
+        }
+
+        stage('Package') {
+            steps {
+                echo '📦 Packaging application...'
+                sh 'mvn package'
             }
         }
 
         stage('Deploy') {
             steps {
-                echo 'Deploying application...'
-                // Example: copy build files to a web directory
-                // sh 'scp -r ./build/* ubuntu@<server-ip>:/var/www/html'
+                echo '🚀 Deploying application (simulated)...'
+                // Example: Copy JAR to deployment directory or server
+                // sh 'scp target/*.jar user@server:/opt/app/'
             }
         }
     }
 
     post {
         success {
-            echo '✅ Pipeline executed successfully!'
+            echo '✅ Java 21 pipeline executed successfully!'
         }
         failure {
             echo '❌ Pipeline failed.'
